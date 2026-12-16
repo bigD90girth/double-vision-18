@@ -96,8 +96,30 @@ function marker(ctx, x, y, r, number) {
   ctx.restore();
 }
 
+// A missed difference under autopsy: dashed teal ring, numbered to
+// match the verdict sheet's list — visibly not a find (red, solid),
+// so a screenshot reads found vs missed at a glance.
+function autopsyMarker(ctx, x, y, r, number) {
+  ctx.save();
+  ctx.setLineDash([12, 9]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "#fff7e0"; ctx.lineWidth = 8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "#1f6b6b"; ctx.lineWidth = 4.2; ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x + r * 0.72, y - r * 0.72, 16, 0, Math.PI * 2);
+  ctx.fillStyle = "#1f6b6b"; ctx.fill();
+  ctx.strokeStyle = "#fff7e0"; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.fillStyle = "#fff7e0";
+  ctx.font = "800 17px 'Trebuchet MS', system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(String(number), x + r * 0.72, y - r * 0.72 + 1);
+  ctx.restore();
+}
+
 // opts: { found:Set, order:[diffIndex...], lamp:0..1, hint:diffIndex|-1,
-//         wrong:{x,y,age}|null, now:ms }
+//         wrong:{x,y,age}|null, now:ms,
+//         autopsy:[{n,x,y,r,altX,altY}] — the Miss Autopsy markers }
 export function drawPlate(ctx, plate, side, opts = {}) {
   const objects = side === "A" ? plate.objectsA : plate.objectsB;
   drawBackdrop(ctx, plate);
@@ -131,6 +153,11 @@ export function drawPlate(ctx, plate, side, opts = {}) {
     marker(ctx, diff.x, diff.y, Math.min(52, diff.r * 0.92), n + 1);
     if (diff.altX !== undefined) marker(ctx, diff.altX, diff.altY, Math.min(40, diff.r * 0.7), n + 1);
   });
+  for (const miss of opts.autopsy || []) {
+    autopsyMarker(ctx, miss.x, miss.y, Math.min(56, miss.r * 0.98), miss.n);
+    if (miss.altX !== undefined)
+      autopsyMarker(ctx, miss.altX, miss.altY, Math.min(42, miss.r * 0.74), miss.n);
+  }
   if (opts.wrong) {
     const { x, y, age } = opts.wrong;
     ctx.save();

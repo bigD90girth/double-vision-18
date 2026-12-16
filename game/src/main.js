@@ -7,6 +7,7 @@ import { WINGS, PLATES_PER_WING } from "./wings.js";
 import { CODEX } from "./tamper.js";
 import { PLATE_W, PLATE_H } from "./scene-gen.js";
 import { Hunt } from "./state.js";
+import { plateVerdict, missAutopsy } from "./verdict.js";
 import { Viewport } from "./viewport.js";
 import { drawPlate } from "./render.js";
 import { sounds } from "./audio.js";
@@ -74,11 +75,17 @@ function updateHud() {
   const litStars = Math.round((hunt.found.size / 9) * 3);
   $("stars").innerHTML = "★".repeat(litStars) + `<span class="off">${"★".repeat(3 - litStars)}</span>`;
   $("hearts").innerHTML = "♥".repeat(hunt.hearts) + `<span class="off">${"♥".repeat(5 - hunt.hearts)}</span>`;
-  $("left").textContent = hunt.left === 1 ? "1 DIFFERENCE LEFT" : `${hunt.left} DIFFERENCES LEFT`;
+  $("left").textContent = hunt.status === "lost"
+    ? `MISS AUTOPSY · ${hunt.left} MISSED, ALL NAMED`
+    : hunt.status === "won"
+      ? "PLATE CLEARED · 9 OF 9 NAMED"
+      : hunt.left === 1 ? "1 DIFFERENCE LEFT" : `${hunt.left} DIFFERENCES LEFT`;
+  $("giveUpBtn").disabled = hunt.status !== "playing";
   $("score").textContent = `Score ${fmt(hunt.score)}`;
   $("combo").style.display = hunt.streak >= 2 ? "inline-block" : "none";
   $("combo").textContent = `streak ${hunt.streak} · ×${hunt.multiplier}`;
   $("timer").style.display = mode === "blitz" ? "inline-block" : "none";
+  if (mode === "blitz") $("timer").textContent = `⏱ ${hunt.timeLeft.toFixed(1)}`;
   $("hintBadge").textContent = hunt.hints;
   $("lampBadge").textContent = hunt.lampCharges;
   $("lampBtn").disabled = hunt.lampCharges <= 0;
@@ -91,7 +98,15 @@ function updateHud() {
   hunt.order.forEach((diffIndex, n) => {
     chips.push(`<span class="chip found"><b>${n + 1}</b> · ${plate.diffs[diffIndex].log}</span>`);
   });
-  for (let i = hunt.order.length; i < 9; i++) chips.push(`<span class="chip">? · not found yet</span>`);
+  if (hunt.status === "lost") {
+    // The Miss Autopsy in the log itself: every change that got away,
+    // named, numbered to match its teal marker on both plates.
+    chips.push(`<span class="logTitle">MISS AUTOPSY</span>`);
+    for (const miss of missAutopsy(hunt, plate))
+      chips.push(`<span class="chip missed"><b>${miss.n}</b> · ${miss.log}</span>`);
+  } else {
+    for (let i = hunt.order.length; i < 9; i++) chips.push(`<span class="chip">? · not found yet</span>`);
+  }
   $("logStrip").innerHTML = chips.join("");
 }
 
@@ -117,6 +132,7 @@ function paintPanel(side, now) {
     found: hunt.found, order: hunt.order,
     lamp: hunt.lampGlow(now), hint: hunt.hintIndex, now,
     wrong: hunt.wrong ? { x: hunt.wrong.x, y: hunt.wrong.y, age: now - hunt.wrong.at } : null,
+    autopsy: hunt.status === "lost" ? missAutopsy(hunt, plate) : [],
   };
   ctx.save();
   ctx.translate(o.x, o.y);
@@ -196,27 +212,63 @@ function onTapPlate(x, y) {
   if (hunt.status !== "playing") onHuntEnd();
 }
 
+const wingPlates = () =>
+  PLATES.slice(plate.wingIndex * PLATES_PER_WING, (plate.wingIndex + 1) * PLATES_PER_WING);
+
+// The Surveyor's Verdict sheet: stars, clock, hearts, the score taken
+// apart, the Miss Autopsy list when the hunt failed, and the wing.
+function showVerdict() {
+  const v = plateVerdict(hunt, plate, progress.done, wingPlates());
+  $("endTitle").textContent = v.title;
+  $("endStars").innerHTML = "★".repeat(v.stars) + `<span class="off">${"★".repeat(3 - v.stars)}</span>`;
+  const why = {
+    cleared: "all nine changes named",
+    hearts: "the hearts ran out",
+    time: "the minute ran out",
+    "gave-up": "given up — every miss named below",
+  }[v.reason];
+  $("endMeta").textContent =
+    `“${v.plateTitle}” · ${v.found} of ${v.total} found · ${why} · ` +
+    `clock ${v.clock} · ${v.hearts} heart${v.hearts === 1 ? "" : "s"} left · ` +
+    `best streak ${v.bestStreak} · ${v.wrongTaps} wrong tap${v.wrongTaps === 1 ? "" : "s"}`;
+  $("verdictRows").innerHTML =
+    v.rows.map((r) =>
+      `<div class="vrow"><span>${r.label}</span>` +
+      `<span class="${r.value < 0 ? "neg" : ""}">${r.value < 0 ? "−" : "+"}${fmt(Math.abs(r.value))}</span></div>`,
+    ).join("") +
+    `<div class="vrow total"><span>Score</span><span>${fmt(v.score)}</span></div>`;
+  const list = $("autopsyList");
+  if (v.autopsy.length) {
+    list.style.display = "block";
+    list.innerHTML =
+      `<div class="ahead">MISS AUTOPSY — ${v.autopsy.length} CHANGE${v.autopsy.length === 1 ? "" : "S"} THAT GOT AWAY, MARKED TEAL ON BOTH PLATES</div>` +
+      v.autopsy.map((m) =>
+        `<div class="miss"><span class="no">${m.n}</span><span>${m.log}</span>` +
+        `<span class="kind">${m.kindName}</span></div>`,
+      ).join("");
+  } else {
+    list.style.display = "none";
+    list.innerHTML = "";
+  }
+  const w = v.wing;
+  $("wingVerdict").innerHTML =
+    (w.complete
+      ? `Wing ${w.numeral} · ${w.name} — wing complete, all ${w.total} plates cleared`
+      : `Wing ${w.numeral} · ${w.name} — ${w.cleared} of ${w.total} plates cleared`) +
+    `<small>${w.stars} of ${w.maxStars} wing stars · ${w.kindsCaught} of ${CODEX.length} Codex kinds caught in this wing · ` +
+    `${Object.keys(progress.done).length} of ${TOTAL_PLATES} plates cleared in the atlas</small>`;
+  $("endOverlay").classList.add("show");
+}
+
 function onHuntEnd() {
   if (endShownFor === hunt) return;
   endShownFor = hunt;
-  const won = hunt.status === "won";
-  if (won) {
+  if (hunt.status === "won") {
     sounds.win();
     progress.done[plate.number] = Math.max(progress.done[plate.number] || 0, hunt.stars());
     store.save(progress);
   } else sounds.lose();
-  setTimeout(() => {
-    $("endTitle").textContent = won ? `Plate ${plate.number} cleared` : "The trail goes cold";
-    const stars = hunt.stars();
-    $("endStars").innerHTML = "★".repeat(stars) + `<span class="off">${"★".repeat(3 - stars)}</span>`;
-    $("endText").textContent = won
-      ? `All nine changes named. Score ${fmt(hunt.score)}, best streak ${hunt.bestStreak}, ` +
-        `${hunt.hearts} heart${hunt.hearts === 1 ? "" : "s"} to spare. ` +
-        `${Object.keys(progress.done).length} of ${TOTAL_PLATES} plates cleared so far.`
-      : `${hunt.found.size} of 9 found before ${mode === "blitz" && hunt.timeLeft <= 0 ? "the minute ran out" : "the hearts ran out"}. ` +
-        `The log keeps what you named — run it again.`;
-    $("endOverlay").classList.add("show");
-  }, 650);
+  setTimeout(showVerdict, 650);
   updateHud();
 }
 
@@ -290,6 +342,9 @@ $("zoomIn").onclick = () => zoomStep(1.35);
 $("zoomOut").onclick = () => zoomStep(1 / 1.35);
 $("zoomReset").onclick = () => { viewport.reset(); updateHud(); };
 $("restartBtn").onclick = () => startPlate(plate.number);
+$("giveUpBtn").onclick = () => {
+  if (hunt.giveUp()) { updateHud(); onHuntEnd(); }
+};
 $("nextBtn").onclick = () => startPlate(plate.number >= TOTAL_PLATES ? 1 : plate.number + 1);
 $("endRetry").onclick = () => startPlate(plate.number);
 $("endNext").onclick = () => startPlate(plate.number >= TOTAL_PLATES ? 1 : plate.number + 1);
@@ -377,6 +432,7 @@ window.addEventListener("keydown", (e) => {
     case "m": case "M": $("menuBtn").click(); break;
     case "c": case "C": $("codexBtn").click(); break;
     case "r": case "R": startPlate(plate.number); break;
+    case "g": case "G": $("giveUpBtn").click(); break;
     case "Escape":
       for (const id of ["menuOverlay", "codexOverlay", "helpOverlay", "endOverlay"])
         $(id).classList.remove("show");
@@ -388,9 +444,11 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// ---- screenshot staging (?shot=cover|menu|codex|zoom) -------------------
-// The four screenshots are real renders of the real game, staged in a
-// mid-hunt state a player could reach: markers placed, log filled.
+// ---- screenshot staging (?shot=cover|verdict|codex|autopsy) -------------
+// The four screenshots are real renders of the real game, staged in
+// states a player could reach: a mid-hunt cover, the Surveyor's
+// Verdict sheet, the Codex, and a Miss Autopsy with every missed
+// change marked and named.
 function stageShot(kind) {
   if (kind === "cover") {
     mode = "blitz";
@@ -399,6 +457,31 @@ function stageShot(kind) {
     for (const i of [0, 2, 4, 6]) { hunt.found.add(i); hunt.order.push(i); }
     hunt.streak = 3; hunt.bestStreak = 3; hunt.score = 800;
     progress.codexFound = Object.fromEntries(CODEX.map((k, i) => [k.id, 3 + (i % 5)]));
+  } else if (kind === "verdict") {
+    mode = "blitz";
+    startPlate(168);
+    hunt.elapsed = 38; hunt.timeLeft = 22;
+    hunt.hearts = 4; hunt.ledger.wrongTaps = 1;
+    for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+      const d = plate.diffs[i];
+      hunt.tap(d.x, d.y, performance.now());
+    }
+    // One hint and one lamp along the way, charged honestly; the
+    // wrong tap's heart never came back, so four stand at the end.
+    hunt.ledger.hintsUsed = 1; hunt.ledger.hintCost = 50;
+    hunt.ledger.lampsUsed = 1; hunt.ledger.lampCost = 150;
+    hunt.score -= 200; hunt.hints = 4; hunt.lampCharges = 2;
+    hunt.hearts = 4; hunt.ledger.heartsBonus = 200; hunt.score -= 50;
+    progress.done = { 1: 3, 2: 2, 16: 3, 31: 2, 166: 3, 167: 2, 168: hunt.stars() };
+    progress.codexFound = Object.fromEntries(CODEX.map((k, i) => [k.id, 3 + (i % 5)]));
+    showVerdict();
+  } else if (kind === "autopsy") {
+    startPlate(127);
+    hunt.elapsed = 96;
+    for (const i of [0, 2, 4, 6]) { hunt.found.add(i); hunt.order.push(i); }
+    hunt.streak = 0; hunt.bestStreak = 3; hunt.score = 650; hunt.hearts = 2;
+    hunt.ledger.base = 400; hunt.ledger.streakBonus = 250; hunt.ledger.wrongTaps = 3;
+    hunt.giveUp();
   } else if (kind === "menu") {
     startPlate(94);
     progress.done = { 1: 3, 2: 2, 3: 3, 16: 2, 31: 3, 46: 1 };

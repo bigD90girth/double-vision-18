@@ -1,7 +1,9 @@
 // The Folded Atlas entrypoint: hands in the 180-plate, 1,620-difference
 // illustrated hunt under game/ (procedural vector paintings, a Codex of
-// 20 tamper kinds, Blitz 60s, zoom and pan to 400%) plus its four
-// screenshots, and writes the dossier the judge reads.
+// 20 tamper kinds, Blitz 60s, zoom and pan to 400%, a Surveyor's
+// Verdict closing every plate and a Miss Autopsy naming every change
+// that got away) plus its four screenshots, and writes the dossier
+// the judge reads.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and

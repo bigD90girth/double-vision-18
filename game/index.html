@@ -89,6 +89,8 @@
     border-radius:999px; padding:2px 11px; font-size:13.5px; font-weight:700; white-space:nowrap;
   }
   .chip.found{background:#f7e7b8; color:var(--ink); border-style:solid; border-color:#f7e7b8}
+  .chip.missed{background:var(--teal); color:#eaf6f6; border-style:solid; border-color:var(--teal)}
+  .chip.missed b{color:#ffd76b}
   .chip b{color:var(--accent)}
   footer{display:flex; gap:9px; align-items:center; padding:0 16px 11px;
     flex-wrap:wrap; font-weight:700}
@@ -134,9 +136,30 @@
   .codexCard .foundCount{font-size:12.5px; font-weight:800; color:var(--teal)}
   kbd{background:var(--ink); color:#fff; border-radius:5px; padding:0 6px;
     font-family:inherit; font-size:.9em}
-  #endSheet{text-align:center; max-width:560px}
+  #endSheet{text-align:center; max-width:640px}
   #endStars{font-size:44px; color:var(--gold); letter-spacing:6px; text-shadow:1.5px 1.5px 0 var(--ink)}
   #endStars .off{color:#e3d9c2; text-shadow:none}
+  #endMeta{font-weight:800; color:#6b5a3e; letter-spacing:.3px}
+  #verdictRows{margin:12px auto 4px; max-width:440px; text-align:left; font-weight:700}
+  #verdictRows .vrow{display:flex; justify-content:space-between; gap:18px;
+    padding:4px 2px; border-bottom:1.5px dashed #d8cdb4}
+  #verdictRows .vrow.total{border-bottom:none; border-top:3px solid var(--ink);
+    font-size:19px; font-weight:800; padding-top:7px}
+  #verdictRows .neg{color:var(--bad)}
+  #autopsyList{margin:10px auto 2px; max-width:520px; text-align:left; display:none}
+  #autopsyList .ahead{font-family:Georgia,serif; font-weight:800; letter-spacing:1px;
+    color:var(--teal); font-size:14px; margin-bottom:6px}
+  #autopsyList .miss{display:flex; gap:9px; align-items:baseline; padding:4px 2px;
+    border-bottom:1.5px dashed #d8cdb4; font-weight:700; font-size:14.5px}
+  #autopsyList .miss .no{background:var(--teal); color:#fff; border-radius:999px;
+    min-width:24px; height:24px; line-height:24px; text-align:center; font-size:13px;
+    flex:none; align-self:center}
+  #autopsyList .miss .kind{color:var(--teal); font-size:12.5px; font-weight:800;
+    letter-spacing:.4px; white-space:nowrap}
+  #wingVerdict{margin:12px auto 0; max-width:520px; background:#fff;
+    border:2.5px solid var(--ink); border-radius:14px; padding:9px 14px;
+    font-weight:800; box-shadow:0 3px 0 rgba(29,24,48,.85)}
+  #wingVerdict small{display:block; font-weight:700; opacity:.68}
   @media (max-width:760px){
     main{grid-template-columns:1fr; grid-template-rows:1fr 1fr}
     h1{font-size:23px} .counts{font-size:13.5px}
@@ -191,6 +214,7 @@
   <button id="lampBtn" class="badgeBtn" title="Surveyor's lamp (F) — every unfound difference glows for a breath">🏮 Lamp<span class="badge" id="lampBadge">3</span></button>
   <button id="loupeBtn" title="Loupe (L) — mirrored magnifier on both plates, 1–3.2×">🔍 Loupe</button>
   <button id="restartBtn" title="Restart plate (R)">↻ Restart</button>
+  <button id="giveUpBtn" title="Give this plate up (G) — the Miss Autopsy names everything still hiding">🏳 Give up</button>
   <button id="nextBtn" title="Next plate">Next plate →</button>
   <span style="opacity:.72">Drag to pan · scroll or pinch to zoom · tap a difference on either plate</span>
 </footer>
@@ -239,20 +263,31 @@
     breath — three charges a plate, and it costs score. <b>Hints</b>
     ring one unfound difference, five a plate, counted on the lightbulb.</p>
     <p><b>Blitz 60s:</b> 60 seconds a plate, streaks multiply the score
-    up to ×4, wrong taps cost a heart and 5 seconds. <b>Keys:</b>
+    up to ×4, wrong taps cost a heart and 5 seconds.</p>
+    <p><b>The Surveyor's Verdict</b> closes every plate: stars, the
+    clock, hearts left standing, and the score taken apart line by
+    line — what the streak paid, what the lamp and hints cost — plus
+    how the whole wing stands. Run out of hearts or minute, or give
+    the plate up, and the <b>Miss Autopsy</b> marks every change you
+    missed on both plates and names it from the tamper log. Nothing
+    stays a secret after the hunt.</p>
+    <p><b>Keys:</b>
     <kbd>←↑↓→</kbd> crosshair, <kbd>Enter</kbd> mark, <kbd>+</kbd>/<kbd>−</kbd>
     zoom, <kbd>0</kbd> reset, <kbd>H</kbd> hint, <kbd>F</kbd> lamp,
     <kbd>L</kbd> loupe, <kbd>M</kbd> plates, <kbd>C</kbd> codex,
-    <kbd>R</kbd> restart.</p>
+    <kbd>R</kbd> restart, <kbd>G</kbd> give up.</p>
     <p style="margin-top:14px"><button id="helpClose">Back to the hunt</button></p>
   </div>
 </div>
 
 <div class="overlay" id="endOverlay">
   <div class="sheet" id="endSheet">
-    <h2 id="endTitle">Plate cleared</h2>
+    <h2 id="endTitle">Surveyor's Verdict</h2>
     <div id="endStars"></div>
-    <p id="endText"></p>
+    <p id="endMeta"></p>
+    <div id="verdictRows"></div>
+    <div id="autopsyList"></div>
+    <div id="wingVerdict"></div>
     <p style="margin-top:14px; display:flex; gap:10px; justify-content:center">
       <button id="endRetry">↻ Play it again</button>
       <button id="endNext">Next plate →</button>

@@ -48,10 +48,23 @@ texture. If you missed it, you missed it honestly.
   clock? Relaxed mode is one button away. Either way you get five
   hearts, five hints on the lightbulb badge, and stars that fill as
   the log fills.
+- **The Surveyor's Verdict closes every plate.** Stars, the clock,
+  the hearts still standing, and the score taken apart line by
+  line — what the streak paid, what the lamp and the hints cost,
+  the hearts and Blitz seconds that paid out — over a wing summary:
+  plates cleared, wing stars banked, Codex kinds caught in the
+  wing. The rows sum to the score on the HUD; the logic test checks
+  that they do.
+- **The Miss Autopsy names what got away.** Run out of hearts or
+  minute, or give the plate up, and every change you missed is
+  marked in teal on both plates and listed by name from the tamper
+  log, Codex kind and all — "the moon hollowed out", not a bare ?
+  slot. Fair while you hunt, auditable once you stop. Surrender
+  teaches the plate instead of just ending it.
 - Progress is kept: cleared plates, stars per plate, and a running
   count of how many of each Codex kind you've caught. Keyboard play
   too — arrows and Enter to mark, `H` hint, `F` lamp, `L` loupe,
-  `M` plates, `C` codex, `R` restart, `0` reset view.
+  `M` plates, `C` codex, `R` restart, `G` give up, `0` reset view.
 
 ## How the counts stay honest
 

@@ -8,6 +8,8 @@ import { PLATES, TOTAL_PLATES, TOTAL_DIFFS } from "../game/src/catalog.js";
 import { WINGS, PLATES_PER_WING, DIFFS_PER_PLATE, wingRamp } from "../game/src/wings.js";
 import { CODEX } from "../game/src/tamper.js";
 import { hitTest, PLATE_W, PLATE_H, generatePlate } from "../game/src/scene-gen.js";
+import { Hunt } from "../game/src/state.js";
+import { plateVerdict, missAutopsy, wingVerdict, scoreRows } from "../game/src/verdict.js";
 
 let failures = 0;
 const check = (ok, label) => {
@@ -83,6 +85,63 @@ for (const p of PLATES) {
   if (p.objectsB.length - p.objectsA.length !== delta) surgeryOk = false;
 }
 check(surgeryOk, "redrawing object count matches vanish/intruder/twin surgery");
+
+// The Surveyor's Verdict: a won hunt's score rows sum to its score,
+// with hint and lamp charged in the open, stars and clock decided.
+{
+  const plate = PLATES[167];
+  const hunt = new Hunt(plate, "blitz");
+  hunt.elapsed = 38; hunt.timeLeft = 22;
+  hunt.useHint(); // at score 0 a hint is free, and the ledger knows it
+  for (const d of plate.diffs) hunt.tap(d.x, d.y, 0);
+  hunt.useLamp(0); // over: no charge after the verdict
+  const wing = PLATES.slice(plate.wingIndex * PLATES_PER_WING, (plate.wingIndex + 1) * PLATES_PER_WING);
+  const done = { 166: 3, 167: 2, 168: hunt.stars() };
+  const v = plateVerdict(hunt, plate, done, wing);
+  check(v.won && v.reason === "cleared" && v.found === 9 && v.autopsy.length === 0,
+    "verdict: cleared plate, 9 of 9, no autopsy");
+  check(v.rows.reduce((s, r) => s + r.value, 0) === v.score && v.score === hunt.score,
+    `verdict: score rows sum to the score (${v.score})`);
+  check(hunt.ledger.base === 900 && hunt.ledger.streakBonus > 0 &&
+        hunt.ledger.heartsBonus === hunt.hearts * 50 && hunt.ledger.timeBonus === 110,
+    "verdict: base + streak + hearts + Blitz time all in the ledger");
+  check(v.clock === "0:38" && v.stars === hunt.stars() && v.wing.cleared === 3 &&
+        v.wing.stars === 3 + 2 + hunt.stars() && v.wing.kindsCaught > 9,
+    `verdict: clock, stars, wing standing (${v.wing.cleared}/15, ${v.wing.kindsCaught} kinds caught)`);
+}
+
+// The Miss Autopsy: hearts gone, time gone, and given up — every
+// unfound difference listed, named, kinded and marked, none found.
+for (const ending of ["hearts", "time", "gave-up"]) {
+  const plate = PLATES[126];
+  const hunt = new Hunt(plate, ending === "time" ? "blitz" : "relaxed");
+  for (const i of [0, 2, 4, 6]) hunt.tap(plate.diffs[i].x, plate.diffs[i].y, 0);
+  if (ending === "hearts") { hunt.hearts = 1; hunt.tap(2, 2, 0); }
+  if (ending === "time") hunt.tick(61);
+  if (ending === "gave-up") hunt.giveUp();
+  const autopsy = missAutopsy(hunt, plate);
+  const wing = PLATES.slice(plate.wingIndex * PLATES_PER_WING, (plate.wingIndex + 1) * PLATES_PER_WING);
+  const v = plateVerdict(hunt, plate, {}, wing);
+  check(hunt.status === "lost" && hunt.endReason === ending,
+    `autopsy (${ending}): hunt lost for that reason`);
+  check(autopsy.length === 5 && autopsy.every((m) =>
+          !hunt.found.has(m.index) && m.log === plate.diffs[m.index].log &&
+          m.kindName.length > 2 && m.x === plate.diffs[m.index].x),
+    `autopsy (${ending}): all 5 misses named with kind and hotspot`);
+  check(v.autopsy.length === 5 && v.rows.reduce((s, r) => s + r.value, 0) === v.score,
+    `autopsy (${ending}): verdict carries the list, rows still sum`);
+}
+
+// Wing verdict: a finished wing reads complete, kinds capped at 20.
+{
+  const plate = PLATES[0];
+  const wing = PLATES.slice(0, PLATES_PER_WING);
+  const done = Object.fromEntries(wing.map((p) => [p.number, 3]));
+  const w = wingVerdict(plate, done, wing);
+  check(w.complete && w.cleared === 15 && w.stars === 45 && w.kindsCaught <= 20,
+    `wing verdict: complete wing 15/15, 45 stars, ${w.kindsCaught} kinds`);
+  check(scoreRows(new Hunt(plate)).length === 1, "verdict: untouched hunt rows are just the finds line");
+}
 
 console.log(failures ? `\n${failures} FAILURE(S)` : "\nall logic checks passed");
 process.exit(failures ? 1 : 0);
