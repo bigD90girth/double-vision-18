@@ -19,14 +19,14 @@
       var(--paper);
     min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
   }
-  header{display:flex; align-items:center; gap:14px; padding:10px 16px 6px; flex-wrap:wrap}
-  h1{font-size:26px; letter-spacing:.5px; line-height:1}
+  header{display:flex; align-items:center; gap:14px; padding:10px 16px 4px; flex-wrap:wrap}
+  .brand{display:flex; flex-direction:column; gap:3px}
+  h1{font-size:29px; letter-spacing:.5px; line-height:1}
   h1 .lens{color:var(--accent)}
   .counts{
-    font-weight:700; font-size:15px; background:var(--ink); color:#fff;
-    padding:6px 14px; border-radius:999px; box-shadow:var(--shadow);
+    font-weight:800; font-size:15.5px; color:#6b5a3e; letter-spacing:.3px;
   }
-  .counts b{color:var(--gold)}
+  .counts b{color:var(--accent)}
   .spacer{flex:1}
   button{
     font:inherit; font-weight:700; cursor:pointer; color:var(--ink);
@@ -41,8 +41,10 @@
     border-radius:16px; box-shadow:var(--shadow); padding:8px 16px;
     display:flex; align-items:center; gap:16px; flex-wrap:wrap;
   }
-  #stageLabel{font-size:20px; font-weight:800}
-  #stagePlace{font-size:16px; opacity:.75; font-weight:700}
+  .stageBlock{display:flex; flex-direction:column; gap:1px; min-width:0}
+  .stageRow{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  #stageLabel{font-size:20px; font-weight:800; white-space:nowrap}
+  #stagePlace{font-size:13px; opacity:.62; font-weight:700}
   .dots{letter-spacing:3px; font-size:15px; color:var(--accent)}
   .dots .off{color:#d8cdb4}
   #stars{font-size:22px; color:var(--gold); letter-spacing:2px; text-shadow:1px 1px 0 var(--ink)}
@@ -119,9 +121,11 @@
 </head>
 <body>
 <header>
-  <h1>Double <span class="lens">Vision</span></h1>
-  <div class="counts"><b>18</b> landmark photos · <b>144</b> differences ·
-    zoom &amp; pan <b>100–400%</b> · <b>5</b> hearts · <b>Blitz 60s</b></div>
+  <div class="brand">
+    <h1>Double <span class="lens">Vision</span></h1>
+    <div class="counts"><b>18</b> landmark photos · <b>144</b> differences ·
+      zoom &amp; pan <b>100–400%</b> · <b>5</b> hearts · <b>Blitz 60s</b></div>
+  </div>
   <div class="spacer"></div>
   <button id="modeBtn" class="blitzbtn" title="Toggle Blitz 60-second mode">⚡ Blitz 60s</button>
   <button id="menuBtn">🗺 Scenes</button>
@@ -129,12 +133,14 @@
 </header>
 
 <section id="banner">
-  <div>
-    <span id="stageLabel">Stage 1</span>
+  <div class="stageBlock">
+    <div class="stageRow">
+      <span id="stageLabel">Stage 1</span>
+      <span class="dots" id="diffDots"></span>
+      <span id="stars" title="Stars fill as you find differences"></span>
+    </div>
     <span id="stagePlace"></span>
-    <span class="dots" id="diffDots"></span>
   </div>
-  <div id="stars" title="Stars fill as you find differences"></div>
   <div class="spacer"></div>
   <div class="hud">
     <span id="timer">⏱ 60.0</span>

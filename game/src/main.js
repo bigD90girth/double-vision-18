@@ -63,7 +63,7 @@ function syncHud() {
   const s = scene();
   $("stageLabel").textContent =
     `Stage ${s.stage} of 18 · ${s.name} — ${hunt.difficultyLabel()}`;
-  $("stagePlace").textContent = ` ${s.place} · photo: ${s.credit}`;
+  $("stagePlace").textContent = `${s.place} · photo: ${s.credit}`;
   const dots = hunt.difficultyDots();
   $("diffDots").innerHTML =
     "●".repeat(dots) + `<span class="off">${"●".repeat(6 - dots)}</span>`;
