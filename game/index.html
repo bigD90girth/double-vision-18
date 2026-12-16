@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Vision — 18 landmark photos, 144 differences, Blitz 60s</title>
+<style>
+  :root{
+    --ink:#17202b; --paper:#f6efe3; --card:#fffaf0; --accent:#e4572e;
+    --teal:#0e7c7b; --gold:#f2b705; --bad:#c92a2a; --good:#2b8a3e;
+    --shadow:0 4px 0 rgba(23,32,43,.85);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 15% -10%, #ffe3ae 0, transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, #bfe3dd 0, transparent 55%),
+      var(--paper);
+    min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{display:flex; align-items:center; gap:14px; padding:10px 16px 6px; flex-wrap:wrap}
+  h1{font-size:26px; letter-spacing:.5px; line-height:1}
+  h1 .lens{color:var(--accent)}
+  .counts{
+    font-weight:700; font-size:15px; background:var(--ink); color:#fff;
+    padding:6px 14px; border-radius:999px; box-shadow:var(--shadow);
+  }
+  .counts b{color:var(--gold)}
+  .spacer{flex:1}
+  button{
+    font:inherit; font-weight:700; cursor:pointer; color:var(--ink);
+    background:var(--card); border:2.5px solid var(--ink); border-radius:12px;
+    padding:6px 14px; box-shadow:0 3px 0 rgba(23,32,43,.85);
+  }
+  button:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(23,32,43,.85)}
+  button.on{background:var(--gold)}
+  button.blitzbtn.on{background:var(--accent); color:#fff}
+  #banner{
+    margin:4px 16px 8px; background:var(--card); border:3px solid var(--ink);
+    border-radius:16px; box-shadow:var(--shadow); padding:8px 16px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  #stageLabel{font-size:20px; font-weight:800}
+  #stagePlace{font-size:16px; opacity:.75; font-weight:700}
+  .dots{letter-spacing:3px; font-size:15px; color:var(--accent)}
+  .dots .off{color:#d8cdb4}
+  #stars{font-size:22px; color:var(--gold); letter-spacing:2px; text-shadow:1px 1px 0 var(--ink)}
+  #stars .off{color:#e3d9c2; text-shadow:none}
+  .hud{display:flex; align-items:center; gap:14px; font-weight:800; font-size:18px}
+  #hearts{color:var(--bad); font-size:21px; letter-spacing:2px}
+  #hearts .off{color:#e0d5bd}
+  #left{background:var(--teal); color:#fff; padding:4px 14px; border-radius:999px}
+  #timer{background:var(--accent); color:#fff; padding:4px 14px; border-radius:999px;
+    font-variant-numeric:tabular-nums; display:none}
+  #timer.low{background:var(--bad); animation:pulse .5s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  #combo{color:var(--accent); display:none}
+  #score{font-variant-numeric:tabular-nums}
+  #hintBtn{position:relative; font-size:19px; padding:4px 16px}
+  #hintBadge{
+    position:absolute; top:-9px; right:-9px; background:var(--bad); color:#fff;
+    border:2px solid #fff; border-radius:999px; font-size:13px; min-width:24px;
+    height:24px; line-height:20px; text-align:center; padding:0 4px;
+  }
+  main{flex:1; display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    padding:0 16px 8px; min-height:0}
+  .panel{
+    position:relative; border:3.5px solid var(--ink); border-radius:18px;
+    overflow:hidden; background:#22303f; box-shadow:var(--shadow); min-height:0;
+  }
+  .panel canvas{position:absolute; inset:0; width:100%; height:100%;
+    cursor:crosshair; touch-action:none}
+  .tag{
+    position:absolute; top:10px; left:10px; z-index:3; background:rgba(23,32,43,.82);
+    color:#fff; font-weight:800; padding:3px 12px; border-radius:999px; font-size:14px;
+    pointer-events:none;
+  }
+  footer{display:flex; gap:10px; align-items:center; padding:2px 16px 12px;
+    flex-wrap:wrap; font-weight:700}
+  #zoomLabel{min-width:118px; text-align:center}
+  #toast{
+    position:fixed; left:50%; top:118px; transform:translateX(-50%) scale(.9);
+    background:var(--ink); color:#fff; font-size:24px; font-weight:800;
+    padding:12px 28px; border-radius:16px; opacity:0; pointer-events:none;
+    transition:all .18s; z-index:40; text-align:center; max-width:92vw;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) scale(1)}
+  .overlay{
+    position:fixed; inset:0; background:rgba(23,32,43,.72); z-index:30;
+    display:none; align-items:center; justify-content:center; padding:18px;
+  }
+  .overlay.show{display:flex}
+  .sheet{
+    background:var(--card); border:3.5px solid var(--ink); border-radius:20px;
+    box-shadow:var(--shadow); max-width:1060px; width:100%; max-height:92vh;
+    overflow:auto; padding:20px 24px;
+  }
+  .sheet h2{font-size:28px; margin-bottom:4px}
+  .sheet p{margin:8px 0; line-height:1.45}
+  #menuGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:12px; margin-top:14px}
+  .thumb{
+    border:3px solid var(--ink); border-radius:14px; overflow:hidden; cursor:pointer;
+    background:#fff; text-align:left; padding:0; box-shadow:0 3px 0 rgba(23,32,43,.85);
+  }
+  .thumb img{width:100%; height:92px; object-fit:cover; display:block}
+  .thumb .cap{padding:6px 9px; font-size:13.5px; font-weight:800; line-height:1.3}
+  .thumb .cap small{display:block; font-weight:700; opacity:.7}
+  .thumb.done{outline:3px solid var(--good)}
+  #credits{font-size:13px; line-height:1.55; columns:2; margin-top:8px}
+  kbd{background:var(--ink); color:#fff; border-radius:5px; padding:0 6px;
+    font-family:inherit; font-size:.9em}
+  @media (max-width:760px){
+    main{grid-template-columns:1fr; grid-template-rows:1fr 1fr}
+    h1{font-size:23px} .counts{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Double <span class="lens">Vision</span></h1>
+  <div class="counts"><b>18</b> landmark photos · <b>144</b> differences ·
+    zoom &amp; pan <b>100–400%</b> · <b>5</b> hearts · <b>Blitz 60s</b></div>
+  <div class="spacer"></div>
+  <button id="modeBtn" class="blitzbtn" title="Toggle Blitz 60-second mode">⚡ Blitz 60s</button>
+  <button id="menuBtn">🗺 Scenes</button>
+  <button id="helpBtn">? Help</button>
+</header>
+
+<section id="banner">
+  <div>
+    <span id="stageLabel">Stage 1</span>
+    <span id="stagePlace"></span>
+    <span class="dots" id="diffDots"></span>
+  </div>
+  <div id="stars" title="Stars fill as you find differences"></div>
+  <div class="spacer"></div>
+  <div class="hud">
+    <span id="timer">⏱ 60.0</span>
+    <span id="combo"></span>
+    <span id="score">Score 0</span>
+    <span id="hearts"></span>
+    <button id="hintBtn" title="Hint (H)">💡<span id="hintBadge">5</span></button>
+    <span id="left">8 left</span>
+  </div>
+</section>
+
+<main>
+  <div class="panel"><span class="tag">ORIGINAL</span><canvas id="panelA"></canvas></div>
+  <div class="panel"><span class="tag">TAMPERED</span><canvas id="panelB"></canvas></div>
+</main>
+
+<footer>
+  <button id="zoomOut" title="Zoom out (−)">−</button>
+  <span id="zoomLabel">Zoom 100%</span>
+  <button id="zoomIn" title="Zoom in (+)">+</button>
+  <button id="zoomReset" title="Reset view (0)">Reset view</button>
+  <button id="lensBtn" title="Magnifier lens (L)">🔍 Lens</button>
+  <button id="lightBtn" title="Lighting (N)">☀ Day</button>
+  <button id="restartBtn" title="Restart stage (R)">↻ Restart</button>
+  <button id="nextBtn" title="Next stage">Next stage →</button>
+  <span style="opacity:.75">Drag to pan · scroll or pinch to zoom · tap a difference on either print</span>
+</footer>
+
+<div id="toast"></div>
+
+<div class="overlay" id="menuOverlay">
+  <div class="sheet">
+    <h2>18 postcards, easiest first</h2>
+    <p>Every print hides <b>8 differences</b> — 144 in all. The edits shrink
+    and quieten stage by stage, so Shibuya, Hong Kong and Times Square at
+    night wait at the hard end. <b>Blitz 60s</b> gives you one minute a
+    scene: finds chain a combo multiplier, a wrong tap costs a heart and
+    five seconds.</p>
+    <div id="menuGrid"></div>
+    <p style="margin-top:14px"><button id="menuClose">Back to the hunt</button></p>
+  </div>
+</div>
+
+<div class="overlay" id="helpOverlay">
+  <div class="sheet">
+    <h2>How to hunt</h2>
+    <p>Two prints of the same photograph, eight things quietly changed:
+    a dome repainted, a boat vanished, a sign lit up, a bird that was
+    never there. Tap the spot on <b>either</b> print. Five hearts a
+    level — a wrong tap loses one, three finds in a row earn one back.</p>
+    <p><b>Zoom &amp; pan:</b> scroll, pinch, double-click or the + / −
+    buttons take both prints to 400% together, always showing the same
+    corner; drag to pan (panning never spends a heart). The prints ship
+    at 1600×1200, so leaning in shows real detail. <b>Lens</b> mirrors a
+    magnifier on both prints at full resolution. <b>Hints</b> come in
+    three strengths — a warm glow, the lit quadrant, then a dashed
+    circle — five presses a level, counted on the lightbulb badge.</p>
+    <p><b>Blitz 60s:</b> 60 seconds a scene, combo streaks multiply the
+    score, wrong taps cost a heart and 5 seconds. <b>Keys:</b>
+    <kbd>←↑↓→</kbd> crosshair, <kbd>Tab</kbd> switch print,
+    <kbd>Enter</kbd> mark, <kbd>+</kbd>/<kbd>−</kbd> zoom,
+    <kbd>0</kbd> reset, <kbd>H</kbd> hint, <kbd>L</kbd> lens,
+    <kbd>M</kbd> scenes, <kbd>N</kbd> lighting, <kbd>R</kbd> restart.</p>
+    <h2 style="font-size:20px; margin-top:14px">Photograph credits</h2>
+    <p>Real landmark photographs from Wikimedia Commons, used under
+    their Creative Commons licences; the tampered twin of each is ours.</p>
+    <div id="credits"></div>
+    <p style="margin-top:14px"><button id="helpClose">Back to the hunt</button></p>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
