@@ -3,64 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Double Vision — 18 landmark photos, 144 differences, Blitz 60s</title>
+<title>The Folded Atlas — every plate redrawn by a rival cartographer · 180 plates · 1,620 differences · 20 kinds of tampering</title>
 <style>
   :root{
-    --ink:#17202b; --paper:#f6efe3; --card:#fffaf0; --accent:#e4572e;
-    --teal:#0e7c7b; --gold:#f2b705; --bad:#c92a2a; --good:#2b8a3e;
-    --shadow:0 4px 0 rgba(23,32,43,.85);
+    --ink:#1d1830; --paper:#efe6d0; --card:#fbf4e2; --accent:#c1443c;
+    --teal:#1f6b6b; --gold:#e9a13b; --bad:#c92a2a; --good:#2b8a3e;
+    --shadow:0 4px 0 rgba(29,24,48,.85);
   }
   *{box-sizing:border-box; margin:0; padding:0}
   body{
     font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:var(--ink);
     background:
-      radial-gradient(1100px 500px at 15% -10%, #ffe3ae 0, transparent 60%),
-      radial-gradient(900px 600px at 110% 110%, #bfe3dd 0, transparent 55%),
+      radial-gradient(1100px 520px at 12% -10%, #f7d9a0 0, transparent 60%),
+      radial-gradient(900px 620px at 112% 112%, #b8c9e8 0, transparent 55%),
       var(--paper);
     min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
   }
-  header{display:flex; align-items:center; gap:14px; padding:10px 16px 4px; flex-wrap:wrap}
-  .brand{display:flex; flex-direction:column; gap:3px}
-  h1{font-size:29px; letter-spacing:.5px; line-height:1}
-  h1 .lens{color:var(--accent)}
-  .counts{
-    font-weight:800; font-size:15.5px; color:#6b5a3e; letter-spacing:.3px;
-  }
+  header{display:flex; align-items:center; gap:14px; padding:9px 16px 3px; flex-wrap:wrap}
+  .brand{display:flex; flex-direction:column; gap:2px}
+  h1{font-family:Georgia,"Times New Roman",serif; font-size:30px; letter-spacing:.4px; line-height:1}
+  h1 .fold{color:var(--accent)}
+  .counts{font-weight:800; font-size:15.5px; color:#6b5a3e; letter-spacing:.3px}
   .counts b{color:var(--accent)}
   .spacer{flex:1}
   button{
     font:inherit; font-weight:700; cursor:pointer; color:var(--ink);
     background:var(--card); border:2.5px solid var(--ink); border-radius:12px;
-    padding:6px 14px; box-shadow:0 3px 0 rgba(23,32,43,.85);
+    padding:6px 14px; box-shadow:0 3px 0 rgba(29,24,48,.85);
   }
-  button:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(23,32,43,.85)}
+  button:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(29,24,48,.85)}
   button.on{background:var(--gold)}
   button.blitzbtn.on{background:var(--accent); color:#fff}
+  button:disabled{opacity:.45; cursor:default}
   #banner{
     margin:4px 16px 8px; background:var(--card); border:3px solid var(--ink);
-    border-radius:16px; box-shadow:var(--shadow); padding:8px 16px;
-    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    border-radius:16px; box-shadow:var(--shadow); padding:7px 16px;
+    display:flex; align-items:center; gap:14px; flex-wrap:nowrap;
   }
   .stageBlock{display:flex; flex-direction:column; gap:1px; min-width:0}
   .stageRow{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
-  #stageLabel{font-size:20px; font-weight:800; white-space:nowrap}
-  #stagePlace{font-size:13px; opacity:.62; font-weight:700}
+  #stageLabel{font-family:Georgia,serif; font-size:20px; font-weight:800; white-space:nowrap}
+  #stagePlace{font-size:12.5px; opacity:.65; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .dots{letter-spacing:3px; font-size:15px; color:var(--accent)}
   .dots .off{color:#d8cdb4}
-  #stars{font-size:22px; color:var(--gold); letter-spacing:2px; text-shadow:1px 1px 0 var(--ink)}
+  #stars{font-size:21px; color:var(--gold); letter-spacing:2px; text-shadow:1px 1px 0 var(--ink)}
   #stars .off{color:#e3d9c2; text-shadow:none}
-  .hud{display:flex; align-items:center; gap:14px; font-weight:800; font-size:18px}
-  #hearts{color:var(--bad); font-size:21px; letter-spacing:2px}
+  .hud{display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px; white-space:nowrap}
+  #hearts{color:var(--bad); font-size:20px; letter-spacing:2px}
   #hearts .off{color:#e0d5bd}
-  #left{background:var(--teal); color:#fff; padding:4px 14px; border-radius:999px}
+  #left{background:var(--teal); color:#fff; padding:4px 14px; border-radius:999px; letter-spacing:.4px}
   #timer{background:var(--accent); color:#fff; padding:4px 14px; border-radius:999px;
     font-variant-numeric:tabular-nums; display:none}
   #timer.low{background:var(--bad); animation:pulse .5s infinite alternate}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
   #combo{color:var(--accent); display:none}
   #score{font-variant-numeric:tabular-nums}
-  #hintBtn{position:relative; font-size:19px; padding:4px 16px}
-  #hintBadge{
+  .badgeBtn{position:relative; font-size:17px; padding:4px 14px}
+  .badge{
     position:absolute; top:-9px; right:-9px; background:var(--bad); color:#fff;
     border:2px solid #fff; border-radius:999px; font-size:13px; min-width:24px;
     height:24px; line-height:20px; text-align:center; padding:0 4px;
@@ -69,73 +68,98 @@
     padding:0 16px 8px; min-height:0}
   .panel{
     position:relative; border:3.5px solid var(--ink); border-radius:18px;
-    overflow:hidden; background:#22303f; box-shadow:var(--shadow); min-height:0;
+    overflow:hidden; background:#241f4a; box-shadow:var(--shadow); min-height:0;
   }
   .panel canvas{position:absolute; inset:0; width:100%; height:100%;
     cursor:crosshair; touch-action:none}
   .tag{
-    position:absolute; top:10px; left:10px; z-index:3; background:rgba(23,32,43,.82);
-    color:#fff; font-weight:800; padding:3px 12px; border-radius:999px; font-size:14px;
-    pointer-events:none;
+    position:absolute; top:10px; left:10px; z-index:3; background:rgba(29,24,48,.85);
+    color:#f7e7b8; font-weight:800; padding:3px 12px; border-radius:999px; font-size:13.5px;
+    letter-spacing:1px; pointer-events:none;
   }
-  footer{display:flex; gap:10px; align-items:center; padding:2px 16px 12px;
+  #logStrip{
+    margin:0 16px 8px; background:var(--ink); color:#f2e3c6; border-radius:14px;
+    border:3px solid var(--ink); box-shadow:var(--shadow); padding:7px 14px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:44px;
+  }
+  #logStrip .logTitle{font-family:Georgia,serif; font-weight:800; letter-spacing:1.5px;
+    font-size:13px; color:var(--gold); white-space:nowrap}
+  .chip{
+    background:rgba(247,231,184,.14); border:1.5px dashed rgba(247,231,184,.45);
+    border-radius:999px; padding:2px 11px; font-size:13.5px; font-weight:700; white-space:nowrap;
+  }
+  .chip.found{background:#f7e7b8; color:var(--ink); border-style:solid; border-color:#f7e7b8}
+  .chip b{color:var(--accent)}
+  footer{display:flex; gap:9px; align-items:center; padding:0 16px 11px;
     flex-wrap:wrap; font-weight:700}
-  #zoomLabel{min-width:118px; text-align:center}
+  #zoomLabel{min-width:112px; text-align:center}
   #toast{
-    position:fixed; left:50%; top:118px; transform:translateX(-50%) scale(.9);
-    background:var(--ink); color:#fff; font-size:24px; font-weight:800;
+    position:fixed; left:50%; top:112px; transform:translateX(-50%) scale(.9);
+    background:var(--ink); color:#f7e7b8; font-size:23px; font-weight:800;
     padding:12px 28px; border-radius:16px; opacity:0; pointer-events:none;
     transition:all .18s; z-index:40; text-align:center; max-width:92vw;
   }
   #toast.show{opacity:1; transform:translateX(-50%) scale(1)}
   .overlay{
-    position:fixed; inset:0; background:rgba(23,32,43,.72); z-index:30;
+    position:fixed; inset:0; background:rgba(29,24,48,.74); z-index:30;
     display:none; align-items:center; justify-content:center; padding:18px;
   }
   .overlay.show{display:flex}
   .sheet{
     background:var(--card); border:3.5px solid var(--ink); border-radius:20px;
-    box-shadow:var(--shadow); max-width:1060px; width:100%; max-height:92vh;
+    box-shadow:var(--shadow); max-width:1080px; width:100%; max-height:93vh;
     overflow:auto; padding:20px 24px;
   }
-  .sheet h2{font-size:28px; margin-bottom:4px}
+  .sheet h2{font-family:Georgia,serif; font-size:28px; margin-bottom:4px}
   .sheet p{margin:8px 0; line-height:1.45}
-  #menuGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  #wingGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(232px,1fr));
     gap:12px; margin-top:14px}
-  .thumb{
-    border:3px solid var(--ink); border-radius:14px; overflow:hidden; cursor:pointer;
-    background:#fff; text-align:left; padding:0; box-shadow:0 3px 0 rgba(23,32,43,.85);
-  }
-  .thumb img{width:100%; height:92px; object-fit:cover; display:block}
-  .thumb .cap{padding:6px 9px; font-size:13.5px; font-weight:800; line-height:1.3}
-  .thumb .cap small{display:block; font-weight:700; opacity:.7}
-  .thumb.done{outline:3px solid var(--good)}
-  #credits{font-size:13px; line-height:1.55; columns:2; margin-top:8px}
+  .wingCard{border:3px solid var(--ink); border-radius:14px; overflow:hidden;
+    background:#fff; box-shadow:0 3px 0 rgba(29,24,48,.85)}
+  .wingCard canvas{width:100%; height:104px; display:block}
+  .wingCard .cap{padding:7px 10px 4px; font-weight:800; font-size:14.5px; line-height:1.3}
+  .wingCard .cap small{display:block; font-weight:700; opacity:.68}
+  .plateBtns{display:flex; flex-wrap:wrap; gap:4px; padding:4px 10px 10px}
+  .plateBtns button{padding:2px 8px; font-size:12.5px; border-width:2px; border-radius:8px;
+    box-shadow:0 2px 0 rgba(29,24,48,.85)}
+  .plateBtns button.done{background:var(--good); color:#fff}
+  .plateBtns button.current{background:var(--gold)}
+  #codexGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr));
+    gap:11px; margin-top:14px}
+  .codexCard{border:2.5px solid var(--ink); border-radius:14px; padding:10px 13px;
+    background:#fff; box-shadow:0 3px 0 rgba(29,24,48,.85)}
+  .codexCard h3{font-family:Georgia,serif; font-size:17px}
+  .codexCard .no{color:var(--accent); font-weight:800}
+  .codexCard p{font-size:13.5px; margin:4px 0 6px}
+  .codexCard .foundCount{font-size:12.5px; font-weight:800; color:var(--teal)}
   kbd{background:var(--ink); color:#fff; border-radius:5px; padding:0 6px;
     font-family:inherit; font-size:.9em}
+  #endSheet{text-align:center; max-width:560px}
+  #endStars{font-size:44px; color:var(--gold); letter-spacing:6px; text-shadow:1.5px 1.5px 0 var(--ink)}
+  #endStars .off{color:#e3d9c2; text-shadow:none}
   @media (max-width:760px){
     main{grid-template-columns:1fr; grid-template-rows:1fr 1fr}
-    h1{font-size:23px} .counts{font-size:14px}
+    h1{font-size:23px} .counts{font-size:13.5px}
   }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <h1>Double <span class="lens">Vision</span></h1>
-    <div class="counts"><b>18</b> landmark photos · <b>144</b> differences ·
-      zoom &amp; pan <b>100–400%</b> · <b>5</b> hearts · <b>Blitz 60s</b></div>
+    <h1>The <span class="fold">Folded</span> Atlas</h1>
+    <div class="counts" id="countsLine"></div>
   </div>
   <div class="spacer"></div>
   <button id="modeBtn" class="blitzbtn" title="Toggle Blitz 60-second mode">⚡ Blitz 60s</button>
-  <button id="menuBtn">🗺 Scenes</button>
+  <button id="menuBtn">🗺 Plates</button>
+  <button id="codexBtn">📖 Codex of 20</button>
   <button id="helpBtn">? Help</button>
 </header>
 
 <section id="banner">
   <div class="stageBlock">
     <div class="stageRow">
-      <span id="stageLabel">Stage 1</span>
+      <span id="stageLabel">Wing I</span>
       <span class="dots" id="diffDots"></span>
       <span id="stars" title="Stars fill as you find differences"></span>
     </div>
@@ -147,68 +171,92 @@
     <span id="combo"></span>
     <span id="score">Score 0</span>
     <span id="hearts"></span>
-    <button id="hintBtn" title="Hint (H)">💡<span id="hintBadge">5</span></button>
-    <span id="left">8 left</span>
+    <button id="hintBtn" class="badgeBtn" title="Hint (H) — rings one unfound difference">💡<span class="badge" id="hintBadge">5</span></button>
+    <span id="left">9 DIFFERENCES LEFT</span>
   </div>
 </section>
 
 <main>
-  <div class="panel"><span class="tag">ORIGINAL</span><canvas id="panelA"></canvas></div>
-  <div class="panel"><span class="tag">TAMPERED</span><canvas id="panelB"></canvas></div>
+  <div class="panel"><span class="tag">THE SURVEY</span><canvas id="panelA"></canvas></div>
+  <div class="panel"><span class="tag">THE REDRAWING</span><canvas id="panelB"></canvas></div>
 </main>
+
+<section id="logStrip" aria-label="Tamper log"></section>
 
 <footer>
   <button id="zoomOut" title="Zoom out (−)">−</button>
   <span id="zoomLabel">Zoom 100%</span>
   <button id="zoomIn" title="Zoom in (+)">+</button>
   <button id="zoomReset" title="Reset view (0)">Reset view</button>
-  <button id="lensBtn" title="Magnifier lens (L)">🔍 Lens</button>
-  <button id="lightBtn" title="Lighting (N)">☀ Day</button>
-  <button id="restartBtn" title="Restart stage (R)">↻ Restart</button>
-  <button id="nextBtn" title="Next stage">Next stage →</button>
-  <span style="opacity:.75">Drag to pan · scroll or pinch to zoom · tap a difference on either print</span>
+  <button id="lampBtn" class="badgeBtn" title="Surveyor's lamp (F) — every unfound difference glows for a breath">🏮 Lamp<span class="badge" id="lampBadge">3</span></button>
+  <button id="loupeBtn" title="Loupe (L) — mirrored magnifier on both plates, 1–3.2×">🔍 Loupe</button>
+  <button id="restartBtn" title="Restart plate (R)">↻ Restart</button>
+  <button id="nextBtn" title="Next plate">Next plate →</button>
+  <span style="opacity:.72">Drag to pan · scroll or pinch to zoom · tap a difference on either plate</span>
 </footer>
 
 <div id="toast"></div>
 
 <div class="overlay" id="menuOverlay">
   <div class="sheet">
-    <h2>18 postcards, easiest first</h2>
-    <p>Every print hides <b>8 differences</b> — 144 in all. The edits shrink
-    and quieten stage by stage, so Shibuya, Hong Kong and Times Square at
-    night wait at the hard end. <b>Blitz 60s</b> gives you one minute a
-    scene: finds chain a combo multiplier, a wrong tap costs a heart and
-    five seconds.</p>
-    <div id="menuGrid"></div>
+    <h2>180 plates, twelve wings, easiest first</h2>
+    <p>Every plate hides <b>9 differences</b> — 1,620 in all, drawn from a
+    Codex of <b>20 kinds of tampering</b>. Wing I is big and obvious; by
+    Wing XII, the Night Survey, the plates are crowded and the rival's hand
+    barely moves. <b>Blitz 60s</b> gives you one minute a plate: finds chain
+    a streak multiplier, a wrong tap costs a heart and five seconds.</p>
+    <div id="wingGrid"></div>
     <p style="margin-top:14px"><button id="menuClose">Back to the hunt</button></p>
+  </div>
+</div>
+
+<div class="overlay" id="codexOverlay">
+  <div class="sheet">
+    <h2>The Surveyor's Codex</h2>
+    <p>Twenty ways a plate gets redrawn. Every difference in the atlas is
+    one of these, and the tamper log names it the moment you find it —
+    so the hunt stays fair, just never obvious.</p>
+    <div id="codexGrid"></div>
+    <p style="margin-top:14px"><button id="codexClose">Back to the hunt</button></p>
   </div>
 </div>
 
 <div class="overlay" id="helpOverlay">
   <div class="sheet">
     <h2>How to hunt</h2>
-    <p>Two prints of the same photograph, eight things quietly changed:
-    a dome repainted, a boat vanished, a sign lit up, a bird that was
-    never there. Tap the spot on <b>either</b> print. Five hearts a
-    level — a wrong tap loses one, three finds in a row earn one back.</p>
+    <p>A rival cartographer redrew every plate in this atlas and changed
+    <b>nine things</b> on each: a lighthouse loses a stripe, a tent gets
+    repainted, the moon turns a phase, a pine quietly vanishes. Tap the
+    spot on <b>either</b> plate. The tamper log underneath names each
+    find as you make it. Five hearts a plate — a wrong tap loses one,
+    three finds in a row earn one back.</p>
     <p><b>Zoom &amp; pan:</b> scroll, pinch, double-click or the + / −
-    buttons take both prints to 400% together, always showing the same
-    corner; drag to pan (panning never spends a heart). The prints ship
-    at 1600×1200, so leaning in shows real detail. <b>Lens</b> mirrors a
-    magnifier on both prints at full resolution. <b>Hints</b> come in
-    three strengths — a warm glow, the lit quadrant, then a dashed
-    circle — five presses a level, counted on the lightbulb badge.</p>
-    <p><b>Blitz 60s:</b> 60 seconds a scene, combo streaks multiply the
-    score, wrong taps cost a heart and 5 seconds. <b>Keys:</b>
-    <kbd>←↑↓→</kbd> crosshair, <kbd>Tab</kbd> switch print,
-    <kbd>Enter</kbd> mark, <kbd>+</kbd>/<kbd>−</kbd> zoom,
-    <kbd>0</kbd> reset, <kbd>H</kbd> hint, <kbd>L</kbd> lens,
-    <kbd>M</kbd> scenes, <kbd>N</kbd> lighting, <kbd>R</kbd> restart.</p>
-    <h2 style="font-size:20px; margin-top:14px">Photograph credits</h2>
-    <p>Real landmark photographs from Wikimedia Commons, used under
-    their Creative Commons licences; the tampered twin of each is ours.</p>
-    <div id="credits"></div>
+    buttons take both plates to 400% together, always showing the same
+    corner; drag to pan, panning never spends a heart. The plates are
+    paintings, not photographs, so they stay sharp at any zoom.
+    <b>Loupe</b> mirrors a magnifier on both plates. The
+    <b>surveyor's lamp</b> makes every unfound difference glow for a
+    breath — three charges a plate, and it costs score. <b>Hints</b>
+    ring one unfound difference, five a plate, counted on the lightbulb.</p>
+    <p><b>Blitz 60s:</b> 60 seconds a plate, streaks multiply the score
+    up to ×4, wrong taps cost a heart and 5 seconds. <b>Keys:</b>
+    <kbd>←↑↓→</kbd> crosshair, <kbd>Enter</kbd> mark, <kbd>+</kbd>/<kbd>−</kbd>
+    zoom, <kbd>0</kbd> reset, <kbd>H</kbd> hint, <kbd>F</kbd> lamp,
+    <kbd>L</kbd> loupe, <kbd>M</kbd> plates, <kbd>C</kbd> codex,
+    <kbd>R</kbd> restart.</p>
     <p style="margin-top:14px"><button id="helpClose">Back to the hunt</button></p>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="sheet" id="endSheet">
+    <h2 id="endTitle">Plate cleared</h2>
+    <div id="endStars"></div>
+    <p id="endText"></p>
+    <p style="margin-top:14px; display:flex; gap:10px; justify-content:center">
+      <button id="endRetry">↻ Play it again</button>
+      <button id="endNext">Next plate →</button>
+    </p>
   </div>
 </div>
 

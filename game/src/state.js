@@ -1,146 +1,97 @@
-// The rules of one hunt: hearts, hints, streaks, score, and the
-// 60-second Blitz clock. Pure logic, no DOM, so the test suite can
-// clear every scene through the same hit-test the game uses.
+// One plate's hunt: hearts, hints, lamp charges, streak, score and
+// the Blitz clock. Pure rules, no DOM — main.js paints what this says.
 
-export const HEARTS_PER_LEVEL = 5;
-export const HINTS_PER_LEVEL = 5;
+import { hitTest } from "./scene-gen.js";
+import { DIFFS_PER_PLATE } from "./wings.js";
+
 export const BLITZ_SECONDS = 60;
-export const WRONG_TAP_SECONDS = 5;
-export const HIT_SLACK = 1.7; // tap tolerance, as a multiple of the radius
 
 export class Hunt {
-  constructor(scene, mode = "relaxed") {
-    this.scene = scene;
-    this.mode = mode; // "relaxed" | "blitz"
+  constructor(plate, mode = "relaxed") {
+    this.plate = plate;
+    this.mode = mode;
     this.found = new Set();
-    this.hearts = HEARTS_PER_LEVEL;
-    this.hintsLeft = HINTS_PER_LEVEL;
-    this.hintTarget = -1;
-    this.hintLevel = 0; // 1 glow, 2 quadrant, 3 dashed circle
-    this.score = 0;
+    this.order = [];
+    this.hearts = 5;
+    this.hints = 5;
+    this.lampCharges = 3;
     this.streak = 0;
     this.bestStreak = 0;
-    this.timeLeft = BLITZ_SECONDS;
-    this.over = false;
-    this.won = false;
-    this.wrongTaps = 0;
+    this.score = 0;
+    this.timeLeft = mode === "blitz" ? BLITZ_SECONDS : Infinity;
+    this.elapsed = 0;
+    this.status = "playing"; // playing | won | lost
+    this.wrong = null;
+    this.hintIndex = -1;
+    this.lampUntil = 0;
   }
 
-  get total() {
-    return this.scene.spots.length;
+  get left() { return DIFFS_PER_PLATE - this.found.size; }
+  get multiplier() { return Math.min(4, 1 + Math.floor(this.streak / 2)); }
+
+  stars() {
+    if (this.status !== "won") return 0;
+    if (this.hearts >= 5) return 3;
+    if (this.hearts >= 3) return 2;
+    return 1;
   }
 
-  get remaining() {
-    return this.total - this.found.size;
-  }
-
-  get comboMultiplier() {
-    // Blitz combo: each chained find raises the multiplier, capped at x4.
-    return Math.min(4, 1 + this.streak * 0.5);
-  }
-
-  get stars() {
-    const f = this.found.size;
-    if (f >= this.total) return 3;
-    if (f >= 5) return 2;
-    if (f >= 2) return 1;
-    return 0;
-  }
-
-  // Nearest unfound difference within tap tolerance, or -1.
-  hitTest(x, y) {
-    let best = -1;
-    let bestDist = Infinity;
-    this.scene.spots.forEach((spot, i) => {
-      if (this.found.has(i)) return;
-      const d = Math.hypot(x - spot.x, y - spot.y);
-      if (d <= spot.r * HIT_SLACK && d < bestDist) {
-        best = i;
-        bestDist = d;
-      }
-    });
-    return best;
-  }
-
-  // A tap in print coordinates. Returns what happened for the UI/audio.
-  tap(x, y) {
-    if (this.over) return { kind: "over" };
-    const hit = this.hitTest(x, y);
+  tap(x, y, now) {
+    if (this.status !== "playing") return { result: "over" };
+    const hit = hitTest(this.plate, x, y, this.found);
     if (hit >= 0) {
       this.found.add(hit);
-      const gained = Math.round(100 * (this.mode === "blitz" ? this.comboMultiplier : 1));
-      this.streak += 1;
+      this.order.push(hit);
+      this.streak++;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
+      const gained = 100 * this.multiplier;
       this.score += gained;
-      let heartBack = false;
-      if (this.streak % 3 === 0 && this.hearts < HEARTS_PER_LEVEL) {
-        this.hearts += 1;
-        heartBack = true;
+      if (this.streak % 3 === 0 && this.hearts < 5) this.hearts++;
+      this.hintIndex = -1;
+      if (this.found.size === DIFFS_PER_PLATE) {
+        this.status = "won";
+        this.score += this.hearts * 50 + (this.mode === "blitz" ? Math.round(this.timeLeft) * 5 : 0);
       }
-      if (this.hintTarget === hit) {
-        this.hintTarget = -1;
-        this.hintLevel = 0;
-      }
-      if (this.remaining === 0) {
-        this.over = true;
-        this.won = true;
-        if (this.mode === "blitz") this.score += Math.round(this.timeLeft) * 10;
-        if (this.hearts === HEARTS_PER_LEVEL) this.score += 250;
-      }
-      return { kind: "found", index: hit, gained, heartBack, won: this.won };
+      return { result: "found", index: hit, gained, diff: this.plate.diffs[hit] };
     }
-    this.wrongTaps += 1;
+    this.hearts--;
     this.streak = 0;
-    this.hearts -= 1;
-    if (this.mode === "blitz") this.timeLeft = Math.max(0, this.timeLeft - WRONG_TAP_SECONDS);
-    if (this.hearts <= 0 || (this.mode === "blitz" && this.timeLeft <= 0)) {
-      this.over = true;
-      this.won = false;
-    }
-    return { kind: "wrong", hearts: this.hearts, over: this.over };
+    this.wrong = { x, y, at: now };
+    if (this.mode === "blitz") this.timeLeft = Math.max(0, this.timeLeft - 5);
+    if (this.hearts <= 0 || this.timeLeft <= 0) this.status = "lost";
+    return { result: "wrong" };
   }
 
-  // Three-strength hints on one target: glow, quadrant, dashed circle.
   useHint() {
-    if (this.over || this.hintsLeft <= 0 || this.remaining === 0) return null;
-    if (this.hintTarget < 0 || this.found.has(this.hintTarget) || this.hintLevel >= 3) {
-      const open = this.scene.spots
-        .map((_, i) => i)
-        .filter((i) => !this.found.has(i) && i !== this.hintTarget);
-      if (!open.length) return null;
-      this.hintTarget = open[Math.floor(Math.random() * open.length)];
-      this.hintLevel = 0;
-    }
-    this.hintLevel += 1;
-    this.hintsLeft -= 1;
-    this.score = Math.max(0, this.score - 25);
-    return { index: this.hintTarget, level: this.hintLevel, left: this.hintsLeft };
+    if (this.status !== "playing" || this.hints <= 0) return -1;
+    const unfound = this.plate.diffs.map((_, i) => i).filter((i) => !this.found.has(i));
+    if (!unfound.length) return -1;
+    this.hints--;
+    this.hintIndex = unfound[Math.floor(Math.random() * unfound.length)];
+    this.score = Math.max(0, this.score - 50);
+    return this.hintIndex;
   }
 
-  // Advance the Blitz clock; returns true when time runs out.
+  useLamp(now) {
+    if (this.status !== "playing" || this.lampCharges <= 0) return false;
+    this.lampCharges--;
+    this.lampUntil = now + 1500;
+    this.score = Math.max(0, this.score - 150);
+    return true;
+  }
+
+  lampGlow(now) {
+    if (now >= this.lampUntil) return 0;
+    const remaining = this.lampUntil - now;
+    return Math.min(1, remaining / 500);
+  }
+
   tick(dtSeconds) {
-    if (this.mode !== "blitz" || this.over) return false;
-    this.timeLeft -= dtSeconds;
-    if (this.timeLeft <= 0) {
-      this.timeLeft = 0;
-      this.over = true;
-      this.won = false;
-      return true;
+    if (this.status !== "playing") return;
+    this.elapsed += dtSeconds;
+    if (this.mode === "blitz") {
+      this.timeLeft -= dtSeconds;
+      if (this.timeLeft <= 0) { this.timeLeft = 0; this.status = "lost"; }
     }
-    return false;
-  }
-
-  difficultyLabel() {
-    const stage = this.scene.stage;
-    if (stage <= 3) return "Warm-up";
-    if (stage <= 6) return "Easy";
-    if (stage <= 9) return "Tricky";
-    if (stage <= 12) return "Hard";
-    if (stage <= 15) return "Expert";
-    return "Brutal";
-  }
-
-  difficultyDots() {
-    return Math.min(6, Math.ceil(this.scene.stage / 3));
   }
 }
