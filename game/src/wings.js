@@ -1,7 +1,7 @@
-// The twelve wings of the Folded Atlas. A wing is one stretch of the
+// The fourteen wings of the Folded Atlas. A wing is one stretch of the
 // survey: its own palette, its own weather, its own building stock, and
 // a rung on the difficulty ladder. Wing I is drawn in big, obvious
-// strokes; by Wing XII the rival's hand is quieter, the plates are
+// strokes; by Wing XIV the rival's hand is quieter, the plates are
 // denser, and the same nine changes hide in a crowd.
 
 export const PLATES_PER_WING = 15;
@@ -157,9 +157,33 @@ export const WINGS = [
     stock: ["tower", "house", "dome", "lighthouse", "boat", "lamp", "stall", "arch", "pine", "signpost"],
     titles: ["Midnight", "Star", "Comet", "Eclipse", "Vigil"],
   },
+  {
+    numeral: "XIII", name: "Observatory of the Small Hours", mood: "Merciless",
+    sky: ["#173a4a", "#0b1e2e"], ridge: ["#12303d", "#0a2230"],
+    ground: "#0e2a33", water: "#14505e", ink: "#06141c",
+    walls: ["#e8dfc8", "#d8e2d9", "#c9d8dd", "#efe3c2"],
+    roofs: ["#0f3a4a", "#5b2e4a", "#8a3a34", "#1f5b5e"],
+    accents: ["#f2b705", "#e4572e", "#f2e3c6", "#7ac9d9", "#c1446b", "#8ab5c9"],
+    foliage: ["#173f33", "#1f4a3a", "#122e28"],
+    celestial: "moon", waterline: true, stars: 88,
+    stock: ["dome", "tower", "lighthouse", "house", "boat", "arch", "lamp", "stall", "pine", "signpost"],
+    titles: ["Small Hours", "Meridian", "Astrolabe", "Zenith", "Parallax"],
+  },
+  {
+    numeral: "XIV", name: "The Rival's Signature", mood: "The last survey",
+    sky: ["#3d1626", "#170a18"], ridge: ["#2c1220", "#1c0d1c"],
+    ground: "#24101f", water: "#2e1a3d", ink: "#0d0612",
+    walls: ["#f0e2cc", "#e3d3e8", "#d9c9b8", "#efe0d2"],
+    roofs: ["#571c2e", "#2c1230", "#7a2436", "#33204a"],
+    accents: ["#f2b705", "#e4572e", "#f2e3c6", "#c1446b", "#7ac9d9", "#e9a13b"],
+    foliage: ["#1c3328", "#243f2c", "#14261e"],
+    celestial: "moon", waterline: true, stars: 110,
+    stock: ["tower", "dome", "lighthouse", "arch", "house", "boat", "stall", "lamp", "signpost", "pine"],
+    titles: ["Signature", "Last Survey", "Rival", "Postscript", "Final Plate"],
+  },
 ];
 
-// The ramp, in numbers. Wing index 0..11 maps to a subtlety that only
+// The ramp, in numbers. Wing index 0..13 maps to a subtlety that only
 // ever rises, a hotspot that only ever shrinks, and a plate that only
 // ever gets busier.
 export function wingRamp(wingIndex) {

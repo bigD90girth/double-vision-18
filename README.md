@@ -10,7 +10,7 @@ loses a stripe. A tent gets repainted marigold. The moon turns a
 phase, a pine is suddenly hollow, a boat that was never surveyed sits
 in the harbour like it owns the place.
 
-There are 180 plates in twelve wings, 1,620 differences in all, and
+There are 210 plates in fourteen wings, 1,890 differences in all, and
 the plates are paintings rather than photographs on purpose. A changed
 thing here is a whole object with a hard outline — a stripe, a sign,
 a shadow falling the wrong way — so it stays findable at thumbnail
@@ -19,18 +19,23 @@ texture. If you missed it, you missed it honestly.
 
 ## What's in it
 
-- **180 plates, 1,620 differences, 20 kinds of tampering.** The
-  Surveyor's Codex lists all twenty: the Vanishing, the Intruder,
-  Fresh Paint, Mirror Hand, the Miscount, Phase Turn, Shadow Turned,
-  and thirteen more. Each plate uses nine different kinds, and the
-  rarest kind in the atlas still turns up 48 times.
+- **210 plates, 1,890 differences, 28 kinds of tampering.** The
+  Surveyor's Codex lists all twenty-eight: the Vanishing, the
+  Intruder, Fresh Paint, Mirror Hand, the Miscount, Phase Turn,
+  Shadow Turned — and, in the last wings, the rival's newer habits:
+  things stretched wide or squeezed narrow, drawn taller, faded to
+  a ghost, ringed in brass, given a second coat, robbed of their
+  shadow, or toppled halfway down. Each plate uses nine different
+  kinds, and the rarest kind in the atlas still turns up 37 times.
 - **A tamper log that names every find.** Not just a ring and a point:
   "lighthouse stripes: 4 → 3", "the street lamp on the left: star
   sign → diamond sign". Unfound changes sit in the log as ? slots, so
   you always know how much trouble is left.
-- **Twelve wings, easiest first.** First Light Meadows is big and
+- **Fourteen wings, easiest first.** First Light Meadows is big and
   obvious — 30 things a plate, changes you could spot from the door.
-  By the Night Survey there are 54 things a plate and the same nine
+  The atlas ends past the Night Survey, in the Observatory of the
+  Small Hours and finally the Rival's Signature, where there are 54
+  things a plate and the same nine
   changes are turned by a fraction as much: a shrink takes a fifth
   instead of half, a repaint moves one colour step instead of three.
   Subtlety rises, hotspot shrinks, density climbs, every wing, no
@@ -70,11 +75,12 @@ texture. If you missed it, you missed it honestly.
 
 No plate is a stored image. Each one is generated from a seed:
 `scene-gen.js` arranges 30 to 54 objects in four rows, `tamper.js`
-turns nine dials from the Codex, and `catalog.js` builds all 180
+turns nine dials from the Codex, and `catalog.js` builds all 210
 plates and counts them. The numbers in the title are read off that
 catalog, not typed in. `node tools/logic-test.mjs` rebuilds the whole
 atlas in Node and proves every plate clearable by tapping its own
-hotspots through the game's hit test, all twenty kinds in use, the
+hotspots through the game's hit test, all twenty-eight kinds in use
+(each of the eight newest proved to turn its own dial), the
 ramp monotonic, generation deterministic. It takes a fifth of a
 second.
 
@@ -87,5 +93,5 @@ node serve.ts   # then visit the printed local address
 ```
 
 No build step, no network, no image files at all. The whole atlas —
-180 paintings and their 180 redrawings — is under 100 KB of JavaScript
+210 paintings and their 210 redrawings — is under 100 KB of JavaScript
 that draws itself.

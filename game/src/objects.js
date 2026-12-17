@@ -453,8 +453,10 @@ export function objectCentre(o) {
 export function drawObject(ctx, o, pal) {
   const painter = PAINTERS[o.kind];
   if (!painter) return;
+  const meta = OBJECTS[o.kind];
+  const centreY = meta.anchor === "base" ? o.y - (meta.h * o.s) / 2 : o.y;
   // Ground shadow first, in plate space: its direction is one of the
-  // twenty dials, so it cannot hide inside the flipped transform.
+  // twenty-eight dials, so it cannot hide inside the flipped transform.
   if (o.shadow && OBJECTS[o.kind].anchor === "base") {
     ctx.save();
     ctx.globalAlpha = 0.28; ctx.fillStyle = pal.ink;
@@ -462,10 +464,25 @@ export function drawObject(ctx, o, pal) {
     ctx.ellipse(o.x + o.shadow * 34 * o.s, o.y + 4, OBJECTS[o.kind].w * 0.42 * o.s, 9 * o.s, 0, 0, TAU);
     ctx.fill(); ctx.restore();
   }
+  if (o.halo) {
+    // The Brass Ring: drawn in plate space around the whole object,
+    // so neither a flip nor a lean can hide it inside the transform.
+    ctx.save();
+    ctx.strokeStyle = "#c9971c"; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.ellipse(o.x, centreY, meta.w * 0.64 * o.s, meta.h * 0.60 * o.s, 0, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(247,231,184,.85)"; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(o.x, centreY, meta.w * 0.64 * o.s - 5, meta.h * 0.60 * o.s - 5, 0, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.save();
+  if (o.alpha !== undefined && o.alpha < 1) ctx.globalAlpha = o.alpha;
   ctx.translate(o.x, o.y);
   if (o.tilt) ctx.rotate(o.tilt);
-  ctx.scale((o.flip ? -1 : 1) * o.s, o.s * (o.scaleY || 1));
+  ctx.scale((o.flip ? -1 : 1) * o.s * (o.scaleX || 1), o.s * (o.scaleY || 1));
   painter(ctx, o, pal);
   ctx.restore();
 }

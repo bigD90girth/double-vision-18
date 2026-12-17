@@ -15,6 +15,7 @@ import { sounds } from "./audio.js";
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString("en-US");
 
+$("codexBtn").textContent = `📖 Codex of ${CODEX.length}`;
 $("countsLine").innerHTML =
   `<b>${TOTAL_PLATES}</b> plates · <b>${fmt(TOTAL_DIFFS)}</b> differences · ` +
   `<b>${CODEX.length}</b> kinds of tampering · zoom <b>100–400%</b> · <b>Blitz 60s</b>`;
@@ -452,14 +453,14 @@ window.addEventListener("keydown", (e) => {
 function stageShot(kind) {
   if (kind === "cover") {
     mode = "blitz";
-    startPlate(168);
+    startPlate(198);
     hunt.timeLeft = 47.3;
     for (const i of [0, 2, 4, 6]) { hunt.found.add(i); hunt.order.push(i); }
     hunt.streak = 3; hunt.bestStreak = 3; hunt.score = 800;
     progress.codexFound = Object.fromEntries(CODEX.map((k, i) => [k.id, 3 + (i % 5)]));
   } else if (kind === "verdict") {
     mode = "blitz";
-    startPlate(168);
+    startPlate(198);
     hunt.elapsed = 38; hunt.timeLeft = 22;
     hunt.hearts = 4; hunt.ledger.wrongTaps = 1;
     for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -472,11 +473,11 @@ function stageShot(kind) {
     hunt.ledger.lampsUsed = 1; hunt.ledger.lampCost = 150;
     hunt.score -= 200; hunt.hints = 4; hunt.lampCharges = 2;
     hunt.hearts = 4; hunt.ledger.heartsBonus = 200; hunt.score -= 50;
-    progress.done = { 1: 3, 2: 2, 16: 3, 31: 2, 166: 3, 167: 2, 168: hunt.stars() };
+    progress.done = { 1: 3, 2: 2, 16: 3, 31: 2, 196: 3, 197: 2, 198: hunt.stars() };
     progress.codexFound = Object.fromEntries(CODEX.map((k, i) => [k.id, 3 + (i % 5)]));
     showVerdict();
   } else if (kind === "autopsy") {
-    startPlate(127);
+    startPlate(183);
     hunt.elapsed = 96;
     for (const i of [0, 2, 4, 6]) { hunt.found.add(i); hunt.order.push(i); }
     hunt.streak = 0; hunt.bestStreak = 3; hunt.score = 650; hunt.hearts = 2;

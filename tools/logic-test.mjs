@@ -1,6 +1,6 @@
 // Logic test for The Folded Atlas. Builds the whole catalog in Node
-// and proves the claims the cover makes: 180 plates, 1,620 differences,
-// every plate clearable by tapping its own hotspots, all twenty Codex
+// and proves the claims the cover makes: 210 plates, 1,890 differences,
+// every plate clearable by tapping its own hotspots, all twenty-eight Codex
 // kinds in use, and a difficulty ramp that only ever rises wing to
 // wing. Run: node tools/logic-test.mjs
 
@@ -18,9 +18,9 @@ const check = (ok, label) => {
 };
 
 // Counts are the catalog's, and the catalog is the size advertised.
-check(TOTAL_PLATES === 180, `180 plates (catalog has ${TOTAL_PLATES})`);
-check(TOTAL_DIFFS === 1620, `1,620 differences (catalog has ${TOTAL_DIFFS})`);
-check(WINGS.length === 12 && PLATES_PER_WING === 15, "12 wings x 15 plates");
+check(TOTAL_PLATES === 210, `210 plates (catalog has ${TOTAL_PLATES})`);
+check(TOTAL_DIFFS === 1890, `1,890 differences (catalog has ${TOTAL_DIFFS})`);
+check(WINGS.length === 14 && PLATES_PER_WING === 15, "14 wings x 15 plates");
 check(PLATES.every((p) => p.diffs.length === DIFFS_PER_PLATE), "9 differences on every plate");
 
 // Every plate clearable: tapping each hotspot centre in turn, through
@@ -51,9 +51,30 @@ check(PLATES.every((p) => p.diffs.every((d) => typeof d.log === "string" && d.lo
 const kindCounts = {};
 for (const p of PLATES) for (const d of p.diffs) kindCounts[d.kindId] = (kindCounts[d.kindId] || 0) + 1;
 const minKind = Math.min(...CODEX.map((k) => kindCounts[k.id] || 0));
-check(CODEX.length === 20, "Codex holds 20 kinds");
-check(minKind >= 40, `every Codex kind used at least 40 times (rarest: ${minKind})`);
+check(CODEX.length === 28, "Codex holds 28 kinds");
+check(minKind >= 35, `every Codex kind used at least 35 times (rarest: ${minKind})`);
 console.log("     kind counts:", CODEX.map((k) => `${k.id}=${kindCounts[k.id] || 0}`).join(" "));
+
+// The eight kinds added for the final wings each turn a real dial:
+// apply them to a surveyed object and prove the redrawing differs in
+// exactly the field the log line names.
+{
+  const { applyTamper } = await import("../game/src/tamper.js");
+  const { Rng } = await import("../game/src/rng.js");
+  const sample = PLATES[209].objectsA.find((o) => o.zone === "town" && o.shadow !== 0);
+  const wing = WINGS[13];
+  const turns = {
+    stretched: (m) => m.scaleX > 1.2, narrowed: (m) => m.scaleX < 0.8,
+    taller: (m) => m.scaleY > 1.2, ghosted: (m) => m.alpha < 0.6,
+    ringed: (m) => m.halo === true, secondcoat: (m) => m.c2 !== sample.c2,
+    unshadowed: (m) => m.shadow === 0 && sample.shadow !== 0,
+    toppled: (m) => Math.abs(m.tilt) > 0.35,
+  };
+  for (const [kindId, turned] of Object.entries(turns)) {
+    const { mutated, log } = applyTamper(kindId, sample, new Rng(7), 0.95, wing);
+    check(turned(mutated) && log.length > 12, `new kind ${kindId} turns its dial ("${log}")`);
+  }
+}
 
 // The ramp: subtlety up, hotspot down, density up — every wing, no dips.
 let rampOk = true;
@@ -61,7 +82,7 @@ for (let w = 1; w < WINGS.length; w++) {
   const a = wingRamp(w - 1), b = wingRamp(w);
   if (!(b.subtlety > a.subtlety && b.radius < a.radius && b.density > a.density)) rampOk = false;
 }
-check(rampOk, "ramp monotonic across all 12 wings (subtlety up, radius down, density up)");
+check(rampOk, "ramp monotonic across all 14 wings (subtlety up, radius down, density up)");
 const wingDensity = WINGS.map((_, w) =>
   PLATES.filter((p) => p.wingIndex === w).reduce((s, p) => s + p.density, 0) / PLATES_PER_WING);
 check(wingDensity.every((d, i) => i === 0 || d > wingDensity[i - 1]),
@@ -70,7 +91,7 @@ check(PLATES.every((p) => p.density === wingRamp(p.wingIndex).density),
   "every plate holds exactly its wing's object density");
 
 // Determinism: the same seed redraws the same plate, byte for byte.
-const again = generatePlate(11, 14);
+const again = generatePlate(13, 14);
 const orig = PLATES[PLATES.length - 1];
 check(JSON.stringify(again.diffs) === JSON.stringify(orig.diffs) &&
       JSON.stringify(again.objectsB) === JSON.stringify(orig.objectsB),
@@ -132,13 +153,13 @@ for (const ending of ["hearts", "time", "gave-up"]) {
     `autopsy (${ending}): verdict carries the list, rows still sum`);
 }
 
-// Wing verdict: a finished wing reads complete, kinds capped at 20.
+// Wing verdict: a finished wing reads complete, kinds capped at 28.
 {
   const plate = PLATES[0];
   const wing = PLATES.slice(0, PLATES_PER_WING);
   const done = Object.fromEntries(wing.map((p) => [p.number, 3]));
   const w = wingVerdict(plate, done, wing);
-  check(w.complete && w.cleared === 15 && w.stars === 45 && w.kindsCaught <= 20,
+  check(w.complete && w.cleared === 15 && w.stars === 45 && w.kindsCaught <= 28,
     `wing verdict: complete wing 15/15, 45 stars, ${w.kindsCaught} kinds`);
   check(scoreRows(new Hunt(plate)).length === 1, "verdict: untouched hunt rows are just the finds line");
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Folded Atlas — every plate redrawn by a rival cartographer · 180 plates · 1,620 differences · 20 kinds of tampering</title>
+<title>The Folded Atlas — every plate redrawn by a rival cartographer · 210 plates · 1,890 differences · 28 kinds of tampering</title>
 <style>
   :root{
     --ink:#1d1830; --paper:#efe6d0; --card:#fbf4e2; --accent:#c1443c;
@@ -110,7 +110,7 @@
   .sheet{
     background:var(--card); border:3.5px solid var(--ink); border-radius:20px;
     box-shadow:var(--shadow); max-width:1080px; width:100%; max-height:93vh;
-    overflow:auto; padding:20px 24px;
+    overflow:auto; padding:16px 22px;
   }
   .sheet h2{font-family:Georgia,serif; font-size:28px; margin-bottom:4px}
   .sheet p{margin:8px 0; line-height:1.45}
@@ -126,13 +126,13 @@
     box-shadow:0 2px 0 rgba(29,24,48,.85)}
   .plateBtns button.done{background:var(--good); color:#fff}
   .plateBtns button.current{background:var(--gold)}
-  #codexGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr));
-    gap:11px; margin-top:14px}
-  .codexCard{border:2.5px solid var(--ink); border-radius:14px; padding:10px 13px;
+  #codexGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(196px,1fr));
+    gap:9px; margin-top:12px}
+  .codexCard{border:2.5px solid var(--ink); border-radius:14px; padding:8px 11px;
     background:#fff; box-shadow:0 3px 0 rgba(29,24,48,.85)}
-  .codexCard h3{font-family:Georgia,serif; font-size:17px}
+  .codexCard h3{font-family:Georgia,serif; font-size:16px}
   .codexCard .no{color:var(--accent); font-weight:800}
-  .codexCard p{font-size:13.5px; margin:4px 0 6px}
+  .codexCard p{font-size:12.5px; margin:3px 0 4px; line-height:1.35}
   .codexCard .foundCount{font-size:12.5px; font-weight:800; color:var(--teal)}
   kbd{background:var(--ink); color:#fff; border-radius:5px; padding:0 6px;
     font-family:inherit; font-size:.9em}
@@ -175,7 +175,7 @@
   <div class="spacer"></div>
   <button id="modeBtn" class="blitzbtn" title="Toggle Blitz 60-second mode">⚡ Blitz 60s</button>
   <button id="menuBtn">🗺 Plates</button>
-  <button id="codexBtn">📖 Codex of 20</button>
+  <button id="codexBtn">📖 Codex of 28</button>
   <button id="helpBtn">? Help</button>
 </header>
 
@@ -223,11 +223,13 @@
 
 <div class="overlay" id="menuOverlay">
   <div class="sheet">
-    <h2>180 plates, twelve wings, easiest first</h2>
-    <p>Every plate hides <b>9 differences</b> — 1,620 in all, drawn from a
-    Codex of <b>20 kinds of tampering</b>. Wing I is big and obvious; by
-    Wing XII, the Night Survey, the plates are crowded and the rival's hand
-    barely moves. <b>Blitz 60s</b> gives you one minute a plate: finds chain
+    <h2>210 plates, fourteen wings, easiest first</h2>
+    <p>Every plate hides <b>9 differences</b> — 1,890 in all, drawn from a
+    Codex of <b>28 kinds of tampering</b>. Wing I is big and obvious; by
+    Wing XIV, the Rival's Signature, the plates are crowded and the rival's
+    hand barely moves. The last two wings are the Observatory of the Small
+    Hours and the signature itself — denser, quieter, and signed in brass
+    rings, stolen shadows and things faded to ghosts. <b>Blitz 60s</b> gives you one minute a plate: finds chain
     a streak multiplier, a wrong tap costs a heart and five seconds.</p>
     <div id="wingGrid"></div>
     <p style="margin-top:14px"><button id="menuClose">Back to the hunt</button></p>
@@ -237,7 +239,7 @@
 <div class="overlay" id="codexOverlay">
   <div class="sheet">
     <h2>The Surveyor's Codex</h2>
-    <p>Twenty ways a plate gets redrawn. Every difference in the atlas is
+    <p>Twenty-eight ways a plate gets redrawn. Every difference in the atlas is
     one of these, and the tamper log names it the moment you find it —
     so the hunt stays fair, just never obvious.</p>
     <div id="codexGrid"></div>

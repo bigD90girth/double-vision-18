@@ -1,6 +1,6 @@
-// The Folded Atlas entrypoint: hands in the 180-plate, 1,620-difference
+// The Folded Atlas entrypoint: hands in the 210-plate, 1,890-difference
 // illustrated hunt under game/ (procedural vector paintings, a Codex of
-// 20 tamper kinds, Blitz 60s, zoom and pan to 400%, a Surveyor's
+// 28 tamper kinds, Blitz 60s, zoom and pan to 400%, a Surveyor's
 // Verdict closing every plate and a Miss Autopsy naming every change
 // that got away) plus its four screenshots, and writes the dossier
 // the judge reads.

@@ -1,5 +1,5 @@
-// The Surveyor's Codex: twenty ways the rival cartographer redraws a
-// plate. Every difference in the atlas is one of these twenty, applied
+// The Surveyor's Codex: twenty-eight ways the rival cartographer redraws a
+// plate. Every difference in the atlas is one of these twenty-eight, applied
 // to one object, and named in the tamper log the moment you find it —
 // "lighthouse stripes: 4 → 3", not just a ring and a point. The hunt
 // stays fair because each change is a discrete, countable thing; it
@@ -86,11 +86,30 @@ export const CODEX = [
     blurb: "The little sign it carries — star, moon, diamond, ring — changed." },
   { id: "shadow", name: "Shadow Turned", tag: "shadow",
     blurb: "Its shadow falls the other way, as if noon moved." },
+  { id: "stretched", name: "The Stretch", tag: null,
+    blurb: "Same height, drawn wider than the survey left it." },
+  { id: "narrowed", name: "The Narrowing", tag: null,
+    blurb: "Squeezed sideways, as if the plate were folded through it." },
+  { id: "taller", name: "Drawn Taller", tag: "tall",
+    blurb: "Same width, more height. The rival likes a skyline." },
+  { id: "ghosted", name: "The Ghosting", tag: null,
+    blurb: "Still there, but faded to half a memory of itself." },
+  { id: "ringed", name: "The Brass Ring", tag: null,
+    blurb: "A brass ring around it that no surveyor ever drew." },
+  { id: "secondcoat", name: "The Second Coat", tag: "two",
+    blurb: "Its second colour — roof, sail, canopy — repainted." },
+  { id: "unshadowed", name: "Shadow Stolen", tag: "shadow",
+    blurb: "Everything else stands, but its shadow is gone." },
+  { id: "toppled", name: "The Topple", tag: null,
+    blurb: "Not a lean. A fall, caught halfway down." },
 ];
 
 export const CODEX_BY_ID = Object.fromEntries(CODEX.map((k) => [k.id, k]));
 
 export function supports(obj, kind) {
+  // A stolen shadow needs a shadow to steal: sky things cast none,
+  // and one ground object in five was drawn without one.
+  if (kind.id === "unshadowed") return obj.shadow !== 0;
   if (!kind.tag) return true;
   return OBJECTS[obj.kind].tags.includes(kind.tag);
 }
@@ -98,7 +117,7 @@ export function supports(obj, kind) {
 // Turn one dial on a clone of the object. Returns the mutated clone and
 // the log line that names the change. `subtlety` (0..1, from the wing
 // ramp) shrinks every magnitude: a Wing I shrink halves a house, a
-// Wing XII shrink takes a fifth off it.
+// Wing XIV shrink takes a fifth off it.
 export function applyTamper(kindId, obj, rng, subtlety, pal) {
   const m = { ...obj };
   const name = nameOf(obj);
@@ -202,6 +221,38 @@ export function applyTamper(kindId, obj, rng, subtlety, pal) {
     case "shadow":
       m.shadow = -obj.shadow;
       log = `${name}: its shadow falls the other way`;
+      break;
+    case "stretched":
+      m.scaleX = lerp(1.50, 1.24, subtlety);
+      log = `${name} stretched wide`;
+      break;
+    case "narrowed":
+      m.scaleX = lerp(0.52, 0.74, subtlety);
+      log = `${name} squeezed narrow`;
+      break;
+    case "taller":
+      m.scaleY = lerp(1.52, 1.26, subtlety);
+      log = `${name} drawn taller`;
+      break;
+    case "ghosted":
+      m.alpha = lerp(0.34, 0.55, subtlety);
+      log = `${name} faded to a ghost`;
+      break;
+    case "ringed":
+      m.halo = true;
+      log = `${name} gained a brass ring`;
+      break;
+    case "secondcoat":
+      m.c2 = (obj.c2 + 1) % 6;
+      log = `${name}: its second colour was repainted`;
+      break;
+    case "unshadowed":
+      m.shadow = 0;
+      log = `${name}: its shadow is gone`;
+      break;
+    case "toppled":
+      m.tilt = dir * lerp(0.62, 0.38, subtlety);
+      log = `${name} toppled ${dir > 0 ? "right" : "left"}`;
       break;
     default:
       throw new Error(`unknown tamper kind ${kindId}`);

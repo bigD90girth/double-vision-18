@@ -1,4 +1,4 @@
-// The atlas itself: twelve wings of fifteen plates, generated once
+// The atlas itself: fourteen wings of fifteen plates, generated once
 // from their seeds. The counts the cover advertises are read off this
 // catalog, never typed by hand — if generation ever produced fewer
 // plates or fewer differences, the title would say so.

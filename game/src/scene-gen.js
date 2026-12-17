@@ -2,7 +2,7 @@
 // rows — sky, far skyline, town, foreground — over a seeded backdrop,
 // plus nine tampers from the Codex, each on its own object, each with
 // an exact hotspot and a log line naming it. Generation is pure data:
-// no canvas, no DOM, so the logic test can build all 180 plates in
+// no canvas, no DOM, so the logic test can build all 210 plates in
 // Node and prove every one of them clearable before anyone ships it.
 
 import { Rng, hashSeed } from "./rng.js";
@@ -45,7 +45,7 @@ function makeObject(rng, kind, x, y, s, zone, wing, id) {
     lit: rng.chance(wing.stars > 0 ? 0.75 : 0.35),
     pattern: kind === "stall" ? rng.int(1, 2) : rng.int(0, 2),
     glyph: rng.int(0, 3),
-    tilt: 0, hollow: false, scaleY: 1,
+    tilt: 0, hollow: false, scaleY: 1, scaleX: 1, alpha: 1, halo: false,
     phase: rng.int(0, 3),
     shadow: zone === "sky" ? 0 : rng.chance(0.8) ? 1 : -1,
   };

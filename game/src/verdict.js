@@ -48,7 +48,7 @@ export function scoreRows(hunt) {
 }
 
 // How a wing stands: plates cleared, stars banked, and how many of
-// the twenty Codex kinds the cleared plates between them have caught
+// the twenty-eight Codex kinds the cleared plates between them have caught
 // (clearing a plate means naming all nine of its kinds, so the count
 // is read off the cleared plates themselves, never estimated).
 export function wingVerdict(plate, done, wingPlates) {
